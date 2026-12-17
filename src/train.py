@@ -15,16 +15,13 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 def train():
     config = yaml.safe_load(Path("configs/config.yaml").read_text())
 
-    # ১. ডেটা লোড
     X_train, X_test, y_train, y_test, target_names = load_and_split_data(config)
 
-    # ২. পাইপলাইন তৈরি (Scaling + KNN)
     pipeline = Pipeline([
         ("scaler", StandardScaler()),
         ("knn", KNeighborsClassifier()),
     ])
 
-    # ৩. সেরা K, Weight ও Distance Metric খোঁজা
     param_grid = {
         "knn__n_neighbors": config["model"]["n_neighbors"],
         "knn__weights": config["model"]["weights"],
@@ -48,7 +45,6 @@ def train():
     logging.info(f"Test Accuracy: {accuracy_score(y_test, y_pred):.4f}")
     print("\n" + classification_report(y_test, y_pred, target_names=target_names))
 
-    # ৪. মডেল সেভ করা
     save_path = Path(config["model"]["save_path"])
     save_path.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(best_model, save_path)

@@ -10,7 +10,6 @@ def download_from_kaggle(dataset_handle: str, file_name: str, raw_dir: str) -> P
     raw_path.mkdir(parents=True, exist_ok=True)
     destination = raw_path / file_name
 
-    # আগে ডাউনলোড করা থাকলে আবার ডাউনলোড করবে না
     if destination.exists():
         print(f"Dataset already exists: {destination}")
         return destination
@@ -37,7 +36,6 @@ def load_and_split_data(config: dict):
 
     df = pd.read_csv(csv_path)
 
-    # অপ্রয়োজনীয় কলাম বাদ দেওয়া ও মিসিং ভ্যালু ক্লিন করা
     if "customerID" in df.columns:
         df = df.drop(columns=["customerID"])
 
@@ -46,7 +44,11 @@ def load_and_split_data(config: dict):
         df = df.dropna()
 
     target = data_cfg["target_column"]
-    y = df[target].map({"Yes": 1, "No": 0}) if df[target].dtype == "object" else df[target]
+    if not pd.api.types.is_numeric_dtype(df[target]):
+        y = df[target].map({"Yes": 1, "No": 0}).astype(int)
+    else:
+        y = df[target].astype(int)
+
     X = pd.get_dummies(df.drop(columns=[target]), drop_first=True)
 
     X_train, X_test, y_train, y_test = train_test_split(
