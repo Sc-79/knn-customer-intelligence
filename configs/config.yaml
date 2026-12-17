@@ -1,0 +1,14 @@
+data:
+  kaggle_dataset: "blastchar/telco-customer-churn"
+  file_name: "WA_Fn-UseC_-Telco-Customer-Churn.csv"
+  target_column: "Churn"
+  raw_dir: "data/raw"
+  test_size: 0.2
+  random_state: 42
+
+model:
+  n_neighbors: [3, 5, 7, 9, 11, 13, 15]
+  weights: ["uniform", "distance"]
+  metrics: ["euclidean", "manhattan"]
+  cv_folds: 5
+  save_path: "models/knn_pipeline.joblib"
